@@ -7,52 +7,38 @@ export async function POST(request: NextRequest) {
         serverURL: 'http://localhost:3000'
       })
 
-      const  { id, name, email } = await request.json()
+      const  { name, email } = await request.json()
+      const id = crypto.randomUUID()
+      if (!name || !email) {
+        return NextResponse.json({ ok: false, message: 'name and email are required' }, {status: 400})
+      }
     
-      novu.trigger({
-        workflowId: 'welcome',
-        to: {
-          subscriberId: id,
-          firstName: name,
-          email: email
-        },
-        payload: {
-          subscription: {
-            plan: {
-              name: 'John Doe',
-              interval: 'example text'
+      try {
+        await novu.trigger({
+            workflowId: 'welcome',
+            to: {
+              subscriberId: id,
+              firstName: name,
+              email: email
             },
-            usage: {
-              limit: 'example text',
-              unit: 'Apt 4B'
-            },
-            nextBillingDate: '2026-06-29'
-          }
-        }
-      })
+            payload: {
+              subscription: {
+                plan: {
+                  name: 'John Doe',
+                  interval: 'example text'
+                },
+                usage: {
+                  limit: 'example text',
+                  unit: 'Apt 4B'
+                },
+                nextBillingDate: '2026-06-29'
+              }
+            }
+          })
+      } catch (error) {
+        console.error('Novu trigger failed', error)
+        return NextResponse.json({ ok: false, message: 'Signup failed' }, { status: 502 })
+      }
 
       return NextResponse.json({ ok: true, message: 'User has signed up' })
 }
-
-    //   novu.trigger({
-    //     workflowId: 'welcome',
-    //     to: {
-    //       subscriberId: 'e9ee1e5c-179c-465c-802a-73f8300e396e',
-    //       firstName: 'test',
-    //       lastName: 'subscriber',
-    //       email: 'eurekaer@live.jp'
-    //     },
-    //     payload: {
-    //       subscription: {
-    //         plan: {
-    //           name: 'John Doe',
-    //           interval: 'example text'
-    //         },
-    //         usage: {
-    //           limit: 'example text',
-    //           unit: 'Apt 4B'
-    //         },
-    //         nextBillingDate: '2026-06-29'
-    //       }
-    //     }
-    //   }) 
